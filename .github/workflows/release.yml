@@ -3,31 +3,27 @@ name: Build and Release
 on:
   push:
     tags:
-      - 'v*'  # Triggers when you push tags like v1.0.0, v1.1.0
-  workflow_dispatch:  # Manual trigger from GitHub UI
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
-  create-release:
-    runs-on: ubuntu-latest
-    outputs:
-      upload_url: ${{ steps.create_release.outputs.upload_url }}
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+            artifact: SubStudio-Windows-x64.zip
+          - os: macos-latest
+            target: mac
+            artifact: SubStudio-macOS-x64.zip
+    
     steps:
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{ github.ref }}
-          release_name: Sub Studio ${{ github.ref }}
-          draft: false
-          prerelease: false
-
-  build-windows:
-    needs: create-release
-    runs-on: windows-latest
-    steps:
-      - name: Checkout code
+      - name: Checkout
         uses: actions/checkout@v3
 
       - name: Setup Node.js
@@ -38,59 +34,51 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Build Windows app
-        run: npm run build:win
+      - name: Build
+        run: npm run build:${{ matrix.target }}
 
-      - name: Compress Windows build
+      - name: Compress (Windows)
+        if: matrix.os == 'windows-latest'
         run: |
           cd dist
-          Compress-Archive -Path win-unpacked -DestinationPath SubStudio-Windows-x64.zip -CompressionLevel Optimal
+          Compress-Archive -Path win-unpacked -DestinationPath ${{ matrix.artifact }} -CompressionLevel Optimal
         shell: pwsh
 
-      - name: Upload Windows Release
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ needs.create-release.outputs.upload_url }}
-          asset_path: ./dist/SubStudio-Windows-x64.zip
-          asset_name: SubStudio-Windows-x64.zip
-          asset_content_type: application/zip
-
-  build-mac:
-    needs: create-release
-    runs-on: macos-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: '18'
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Build macOS app
-        run: npm run build:mac
-
-      - name: Compress macOS build
+      - name: Compress (macOS)
+        if: matrix.os == 'macos-latest'
         run: |
           cd dist
-          # Nén với maximum compression
-          if [ -f *.dmg ]; then
-            zip -9 -r SubStudio-macOS-x64.zip *.dmg
+          if [ -d mac ]; then
+            zip -9 -r ${{ matrix.artifact }} mac/*.app
+          elif [ -f *.dmg ]; then
+            zip -9 -r ${{ matrix.artifact }} *.dmg
           else
-            zip -9 -r SubStudio-macOS-x64.zip mac/*.app
+            echo "No build output found!"
+            exit 1
           fi
 
-      - name: Upload macOS Release
-        uses: actions/upload-release-asset@v1
+      - name: Upload artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/${{ matrix.artifact }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v3
+
+      - name: Create Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ needs.create-release.outputs.upload_url }}
-          asset_path: ./dist/SubStudio-macOS-x64.zip
-          asset_name: SubStudio-macOS-x64.zip
-          asset_content_type: application/zip
+        run: |
+          gh release create ${{ github.ref_name }} \
+            --repo ${{ github.repository }} \
+            --title "Sub Studio ${{ github.ref_name }}" \
+            --generate-notes \
+            SubStudio-Windows-x64.zip/SubStudio-Windows-x64.zip \
+            SubStudio-macOS-x64.zip/SubStudio-macOS-x64.zip
