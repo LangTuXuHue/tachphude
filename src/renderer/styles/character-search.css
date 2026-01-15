@@ -1,0 +1,121 @@
+/* Search Section Styles */
+.character-search-section {
+    background: rgba(139, 69, 233, 0.08);
+    border: 1px solid rgba(139, 69, 233, 0.15);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.search-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    color: rgba(139, 69, 233, 0.9);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+}
+
+.search-input-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.movie-search-input {
+    flex: 1;
+    padding: 12px 16px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(139, 69, 233, 0.2);
+    border-radius: 8px;
+    color: white;
+    font-size: 14px;
+    font-family: 'Segoe UI', sans-serif;
+    transition: all 0.3s ease;
+}
+
+.movie-search-input::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+}
+
+.movie-search-input:focus {
+    outline: none;
+    border-color: rgba(139, 69, 233, 0.5);
+    box-shadow: 0 0 0 3px rgba(139, 69, 233, 0.1);
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.search-online-btn {
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #8B45E9 0%, #5E35B1 100%);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(139, 69, 233, 0.3);
+}
+
+.search-online-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(139, 69, 233, 0.4);
+}
+
+.search-online-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.search-hint {
+    margin: 0;
+    font-size: 11px;
+    color: rgba(139, 69, 233, 0.7);
+    font-style: italic;
+}
+
+/* Divider */
+.option-divider {
+    text-align: center;
+    position: relative;
+    margin: 24px 0;
+}
+
+.option-divider::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+}
+
+.option-divider span {
+    position: relative;
+    background: #1a1a1a;
+    padding: 0 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.4);
+    letter-spacing: 1px;
+}
+
+/* Analyze hint */
+.analyze-hint {
+    text-align: center;
+    margin: 8px 0 0 0;
+    font-size: 11px;
+    color: rgba(156, 39, 176, 0.7);
+    font-style: italic;
+}
+
+/* Update character-actions margin */
+.character-actions {
+    text-align: center;
+    margin-bottom: 8px;
+    /* Reduced from 24px */
+}

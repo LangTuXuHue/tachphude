@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sub Studio - Subtitle Extraction Tool</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/video.css">
+  <link rel="stylesheet" href="styles/translation-premium.css">
+  <link rel="stylesheet" href="styles/character-analysis.css">
+  <link rel="stylesheet" href="styles/character-search.css">
+  <link rel="stylesheet" href="styles/genre-analysis.css">
+  <link rel="stylesheet" href="styles/tts.css">
+  <script src="js/tts-manager.js"></script>
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <svg class="app-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <rect x="3" y="15" width="18" height="6" rx="1" fill="#00bcd4" />
+        <rect x="3" y="9" width="18" height="4" rx="1" fill="#00bcd4" opacity="0.6" />
+        <rect x="3" y="3" width="18" height="4" rx="1" fill="#00bcd4" opacity="0.3" />
+      </svg>
+      <h1 class="app-title">Sub Studio</h1>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" id="settings-btn" title="Settings">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+          <path d="M10 6a4 4 0 100 8 4 4 0 000-8zM8 10a2 2 0 114 0 2 2 0 01-4 0z" />
+          <path
+            d="M10.894 1.553a1 1 0 00-1.788 0l-.611 1.223a1 1 0 01-.611.51l-1.364.34a1 1 0 00-.493 1.64l.956 1.03a1 1 0 010 1.368l-.956 1.03a1 1 0 00.493 1.64l1.364.34a1 1 0 01.611.51l.611 1.224a1 1 0 001.788 0l.611-1.224a1 1 0 01.611-.51l1.364-.34a1 1 0 00.493-1.64l-.956-1.03a1 1 0 010-1.368l.956-1.03a1 1 0 00-.493-1.64l-1.364-.34a1 1 0 01-.611-.51L10.894 1.553z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Video Player Panel -->
+    <div class="video-panel">
+      <div class="video-container" id="video-container">
+        <video id="video-player" class="video-player"></video>
+        <canvas id="roi-canvas" class="roi-canvas"></canvas>
+        <div class="subtitle-overlay" id="subtitle-overlay"></div>
+        <div class="video-placeholder" id="video-placeholder">
+          <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
+            <circle cx="40" cy="40" r="35" stroke="#00bcd4" stroke-width="2" opacity="0.3" />
+            <path d="M30 25 L30 55 L55 40 Z" fill="#00bcd4" opacity="0.5" />
+          </svg>
+          <p>Nhấp vào "Video" để tải video</p>
+        </div>
+      </div>
+
+      <!-- Video Controls -->
+      <div class="video-controls">
+        <button class="control-btn play-btn" id="play-btn" disabled>
+          <svg class="play-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <svg class="pause-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+            <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
+          </svg>
+        </button>
+
+        <div class="timeline-container">
+          <input type="range" class="timeline" id="timeline" min="0" max="100" value="0" step="0.01" disabled>
+          <div class="timeline-progress" id="timeline-progress"></div>
+        </div>
+
+        <div class="time-display" id="time-display">00:00 / 00:00</div>
+
+        <div class="volume-container">
+          <button class="control-btn volume-btn" id="volume-btn">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M10 4L6 8H2v4h4l4 4V4z" />
+              <path d="M13 7c.6.5 1 1.2 1 2s-.4 1.5-1 2m2-5c1.2 1 2 2.5 2 4s-.8 3-2 4" />
+            </svg>
+          </button>
+          <input type="range" class="volume-slider" id="volume-slider" min="0" max="100" value="100">
+        </div>
+        <button class="control-btn" id="tts-toggle-btn" title="Text-to-Speech">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M10 3a1 1 0 00-1-1H5a1 1 0 00-1 1v12a1 1 0 001 1h4a1 1 0 001-1V3z" />
+            <path d="M13 7l3-3v12l-3-3V7z" />
+          </svg>
+          <span>TTS</span>
+        </button>
+        <button class="control-btn" id="tts-settings-btn" title="TTS Settings">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M10 6a4 4 0 100 8 4 4 0 000-8zM8 10a2 2 0 114 0 2 2 0 01-4 0z" />
+            <path
+              d="M10.894 1.553a1 1 0 00-1.788 0l-.611 1.223a1 1 0 01-.611.51l-1.364.34a1 1 0 00-.493 1.64l.956 1.03a1 1 0 010 1.368l-.956 1.03a1 1 0 00.493 1.64l1.364.34a1 1 0 01.611.51l.611 1.224a1 1 0 001.788 0l.611-1.224a1 1 0 01.611-.51l1.364-.34a1 1 0 00.493-1.64l-.956-1.03a1 1 0 010-1.368l.956-1.03a1 1 0 00-.493-1.64l-1.364-.34a1 1 0 01-.611-.51L10.894 1.553z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Subtitle Editor Panel -->
+    <div class="subtitle-panel">
+      <div class="panel-tabs">
+        <button class="tab-btn active" data-tab="edit">TÍNH CHỈNH</button>
+        <button class="tab-btn" data-tab="text">VĂN BẢN</button>
+        <button class="tab-btn" data-tab="characters">✨ NHÂN VẬT</button>
+      </div>
+
+      <div class="tab-content active" id="edit-tab">
+        <div class="subtitle-list" id="subtitle-list">
+          <div class="subtitle-empty">
+            <p>Chưa có phụ đề</p>
+            <p class="hint">Sử dụng OCR hoặc STT để tạo phụ đề</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="text-tab">
+        <textarea class="subtitle-text" id="subtitle-text"
+          placeholder="Phụ đề dạng văn bản sẽ hiển thị ở đây..."></textarea>
+      </div>
+
+      <!-- Character Analysis Tab -->
+      <div class="tab-content" id="characters-tab">
+        <div class="character-analysis-panel">
+          <div class="character-header">
+            <h3>✨ Phân Tích Nhân Vật</h3>
+            <p class="character-subtitle">AI tự động phân tích quan hệ và gợi ý xưng hô tiếng Việt</p>
+          </div>
+
+          <!-- Movie Analysis Section (Genre + Characters) -->
+          <div class="movie-analysis-section">
+            <div class="analysis-label">🎬 PHÂN TÍCH TOÀN DIỆN</div>
+            <div class="movie-input-group">
+              <input type="text" id="movie-title-input" class="movie-title-input"
+                placeholder="Nhập tên phim (VD: 甄嬛传, Eternal Love)...">
+              <button class="analyze-movie-btn" id="analyze-movie-btn">
+                <span class="btn-icon">🔍</span>
+                <span class="btn-text">Phân tích phim</span>
+              </button>
+            </div>
+            <p class="analysis-hint">AI sẽ tự động phân tích: <strong>Thể loại</strong> + <strong>Nhân vật</strong> +
+              <strong>Xưng hô</strong>
+            </p>
+
+            <!-- Genre Results -->
+            <div class="genre-results" id="genre-results" style="display:none;">
+              <div class="genre-header">
+                <h4>📺 Thể Loại Phim</h4>
+              </div>
+              <div class="genre-info">
+                <div class="genre-item">
+                  <span class="genre-label">Thể loại:</span>
+                  <span class="genre-value" id="genre-primary"></span>
+                </div>
+                <div class="genre-item">
+                  <span class="genre-label">Thời đại:</span>
+                  <span class="genre-value" id="genre-era"></span>
+                </div>
+                <div class="genre-item">
+                  <span class="genre-label">Văn phong:</span>
+                  <span class="genre-value" id="genre-tone"></span>
+                </div>
+                <div class="genre-item">
+                  <span class="genre-label">Độ tin cậy:</span>
+                  <span class="genre-confidence" id="genre-confidence"></span>
+                </div>
+              </div>
+              <div class="genre-style-preview" id="genre-style-preview">
+                <div class="style-preview-label">Ví dụ xưng hô:</div>
+                <div class="style-preview-text" id="style-preview-text"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="option-divider">
+            <span>HOẶC</span>
+          </div>
+
+          <!-- Analyze from Subtitles -->
+          <div class="character-actions">
+            <button class="analyze-btn" id="analyze-characters-btn">
+              🔍 Analyze Characters
+            </button>
+            <span class="analyze-spinner" id="analyze-spinner" style="display:none;">⏳</span>
+          </div>
+          <p class="analyze-hint">Phân tích từ subtitle đã import</p>
+
+          <!-- Empty State -->
+          <div class="character-empty-state" id="character-empty-state">
+            <p>Click "Analyze Characters" để bắt đầu phân tích</p>
+          </div>
+
+          <!-- Results -->
+          <div class="character-results" id="character-results" style="display:none;">
+            <div class="character-stats">
+              <span>Tìm thấy <strong id="character-count">0</strong> nhân vật</span>
+            </div>
+
+            <div class="character-cards" id="character-cards-container">
+              <!-- Character cards will be inserted here dynamically -->
+            </div>
+
+            <div class="relationship-section">
+              <h4>Quan Hệ & Xưng Hô</h4>
+              <table class="relationship-table">
+                <thead>
+                  <tr>
+                    <th>Nhân Vật A</th>
+                    <th>Quan Hệ</th>
+                    <th>Nhân Vật B</th>
+                    <th>Xưng Hô (A→B / B→A)</th>
+                  </tr>
+                </thead>
+                <tbody id="relationship-table-body">
+                  <!-- Rows will be inserted dynamically -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="character-footer-actions">
+              <button class="secondary-btn" id="reset-characters-btn">Reset</button>
+              <button class="accent-btn" id="save-characters-btn">
+                💾 Save & Apply to Translation
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Control Bar -->
+  <div class="control-bar">
+    <div class="control-section">
+      <button class="primary-btn" id="import-video-btn">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
+          <path d="M2 2h14v14H2V2zm12 12V4H4v10h10z" />
+          <path d="M6 6l4 3-4 3V6z" />
+        </svg>
+        Media
+      </button>
+
+      <button class="primary-btn" id="import-subtitle-btn">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
+          <path d="M2 12h14v2H2v-2zm0-4h14v2H2V8zm0-4h14v2H2V4z" />
+        </svg>
+        Subtitle
+      </button>
+    </div>
+
+    <div class="control-section">
+      <div class="input-group">
+        <button class="primary-btn" id="stt-btn" disabled>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
+            <path d="M9 12c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S6 3.34 6 5v4c0 1.66 1.34 3 3 3z" />
+            <path
+              d="M13 9c0 2.21-1.79 4-4 4s-4-1.79-4-4H3c0 2.76 2.01 5.05 4.64 5.47V17h2.72v-2.53C12.99 14.05 15 11.76 15 9h-2z" />
+          </svg>
+          Nghe (Audio)
+        </button>
+        <select class="small-select" id="stt-model" disabled>
+          <option value="tiny">Tiny</option>
+          <option value="base" selected>Base</option>
+          <option value="small">Small</option>
+          <option value="medium">Medium</option>
+          <option value="large-v2">Large</option>
+        </select>
+        <select class="small-select" id="stt-language" disabled>
+          <option value="vi" selected>Tiếng Việt</option>
+          <option value="en">English</option>
+          <option value="zh">中文</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="es">Español</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <button class="primary-btn" id="ocr-btn" disabled>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
+            <path d="M3 3h12v12H3V3zm10 10V5H5v8h8z" />
+            <circle cx="7" cy="7" r="1" />
+            <circle cx="11" cy="7" r="1" />
+            <path d="M6 11h6v1H6z" />
+          </svg>
+          Quét (OCR)
+        </button>
+
+        <button class="secondary-btn" id="roi-select-btn" disabled title="Chọn vùng quét">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor">
+            <rect x="2" y="2" width="14" height="14" stroke-width="2" stroke-dasharray="2,2" />
+            <rect x="4" y="4" width="10" height="10" stroke-width="1" />
+          </svg>
+        </button>
+
+        <button class="icon-btn-small" id="roi-reset-btn" disabled title="Reset vùng quét">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 2a6 6 0 00-6 6h2a4 4 0 114 4v-2l-3 3 3 3v-2a6 6 0 006-6 6 6 0 00-6-6z" />
+          </svg>
+        </button>
+
+        <select class="small-select" id="ocr-language" disabled>
+          <option value="ch">Chinese</option>
+          <option value="vi">Tiếng Việt</option>
+          <option value="en">English</option>
+          <option value="ja">Japanese</option>
+          <option value="ko">Korean</option>
+        </select>
+        <input type="text" class="small-input" id="ocr-interval" placeholder="0.5s" value="0.5" disabled>
+
+        <div class="roi-info" id="roi-info" style="display: none;">
+          <span class="roi-status">📍 <span id="roi-coords">Auto</span></span>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="translate-btn" disabled>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
+          <path d="M9 2L2 8h3v6h8v-6h3L9 2z" />
+        </svg>
+        Dịch
+      </button>
+
+      <!-- Small Translation Settings Icon Button  -->
+      <button class="icon-btn-small" id="translation-settings-btn" disabled title="Cài đặt dịch" style="opacity: 0.8;">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+          <circle cx="7" cy="7" r="2" />
+          <path d="M7 0v3M7 11v3M0 7h3M11 7h3M2.5 2.5L4.5 4.5M9.5 9.5L11.5 11.5M11.5 2.5L9.5 4.5M4.5 9.5L2.5 11.5" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="control-section">
+      <button class="primary-btn" id="save-srt-btn" disabled>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
+          <path
+            d="M14 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM9 14l-4-4h2.5V7h3v3H13l-4 4z" />
+        </svg>
+        Lưu SRT
+      </button>
+
+    </div>
+  </div>
+
+  <!-- Styling Panel -->
+  <div class="styling-panel">
+    <div class="styling-row">
+      <div class="style-control">
+        <label for="font-select">Font chữ</label>
+        <select id="font-select" class="style-select">
+          <option value="Arial">Arial</option>
+          <option value="'Times New Roman'">Times New Roman</option>
+          <option value="'Courier New'">Courier New</option>
+          <option value="Verdana">Verdana</option>
+          <option value="Georgia">Georgia</option>
+          <option value="'Segoe UI'">Segoe UI</option>
+        </select>
+      </div>
+
+      <div class="style-control">
+        <label for="color-input">Màu chữ</label>
+        <div class="color-input-group">
+          <input type="color" id="color-picker" value="#ffffff">
+          <input type="text" id="color-input" class="color-text" value="#FFFFFF" maxlength="7">
+        </div>
+      </div>
+
+      <div class="style-control">
+        <label for="size-slider">Kích thước <span id="size-value">48px</span></label>
+        <input type="range" id="size-slider" class="style-slider" min="12" max="120" value="48">
+      </div>
+    </div>
+
+    <div class="styling-row">
+      <div class="style-control">
+        <label for="outline-slider">Văn (Outline) <span id="outline-value">2px</span></label>
+        <input type="range" id="outline-slider" class="style-slider" min="0" max="5" value="2" step="0.5">
+      </div>
+
+      <div class="style-control">
+        <label for="opacity-slider">Nền (Opacity) <span id="opacity-value">70%</span></label>
+        <input type="range" id="opacity-slider" class="style-slider" min="0" max="100" value="70">
+      </div>
+
+      <div class="style-control">
+        <label for="position-slider">Vị trí (Y-Pos) <span id="position-value">80px</span></label>
+        <input type="range" id="position-slider" class="style-slider" min="0" max="200" value="80">
+      </div>
+
+      <div class="style-control checkbox-control">
+        <label>
+          <input type="checkbox" id="bilingual-checkbox">
+          Hiện thị văn bản góc (Song ngữ)
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Modal -->
+  <div class="modal" id="progress-modal">
+    <div class="modal-content">
+      <h3 id="progress-title">Đang xử lý...</h3>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <p id="progress-text">0%</p>
+      <button class="primary-btn" id="cancel-process-btn">Hủy</button>
+    </div>
+  </div>
+
+  <!-- Translation Settings Modal (Premium Design) -->
+  <div class="modal" id="translation-modal">
+    <div class="modal-content translation-modal-content premium-modal">
+      <!-- Close button -->
+      <button class="modal-close-btn premium-close" id="close-translation-modal">×</button>
+
+      <!-- Premium Header with Gradient Icon -->
+      <div class="premium-header">
+        <div class="gradient-icon-sparkle">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <path
+              d="M24 0L26.4 14.4L36 12L28.8 21.6L42 24L28.8 26.4L36 36L26.4 28.8L24 42L21.6 28.8L12 36L19.2 26.4L6 24L19.2 21.6L12 12L21.6 14.4L24 0Z"
+              fill="url(#sparkleGradient)" />
+            <defs>
+              <linearGradient id="sparkleGradient" x1="6" y1="6" x2="42" y2="42">
+                <stop offset="0%" stop-color="#FFD700" />
+                <stop offset="100%" stop-color="#00BCD4" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h3 class="premium-title">Translation Settings</h3>
+        <div class="title-underline"></div>
+      </div>
+
+      <div class="modal-body premium-body">
+        <!-- API Key Section -->
+        <div class="premium-section">
+          <div class="section-label">API KEY SECTION</div>
+          <div class="premium-card">
+            <div class="card-icon lock-icon">
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                <rect x="8" y="14" width="16" height="12" rx="2" stroke="#00BCD4" stroke-width="2" fill="none" />
+                <path d="M11 14V10C11 7.23858 13.2386 5 16 5C18.7614 5 21 7.23858 21 10V14" stroke="#00BCD4"
+                  stroke-width="2" />
+                <circle cx="16" cy="20" r="2" fill="#00BCD4" />
+              </svg>
+            </div>
+            <div class="card-content">
+              <label for="gemini-api-key" class="premium-label">Gemini API Key</label>
+              <input type="password" id="gemini-api-key" class="premium-input" placeholder="Enter your API key...">
+              <small class="premium-hint">
+                Get free key at <a href="https://makersuite.google.com/app/apikey" target="_blank"
+                  class="premium-link">Google AI Studio →</a>
+              </small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Model Section -->
+        <div class="premium-section">
+          <div class="section-label">MODEL SECTION</div>
+          <div class="premium-card">
+            <div class="card-icon cpu-icon">
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                <rect x="10" y="10" width="12" height="12" rx="2" stroke="#00BCD4" stroke-width="2" fill="none" />
+                <path d="M14 6V10M18 6V10M14 22V26M18 22V26M6 14H10M6 18H10M22 14H26M22 18H26" stroke="#00BCD4"
+                  stroke-width="2" />
+                <circle cx="16" cy="16" r="2" fill="#00BCD4" />
+              </svg>
+            </div>
+            <div class="card-content">
+              <label for="gemini-model" class="premium-label">Model</label>
+              <select class="premium-select" id="gemini-model">
+                <option value="gemini-2.5-flash">Gemini 2.5 Flash ⚡</option>
+                <option value="gemini-2.5-pro">Gemini 2.5 Pro 🚀</option>
+                <option value="gemini-2.0-flash-exp">Gemini 2.0 Flash (FREE)</option>
+                <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Language Section -->
+        <div class="premium-section">
+          <div class="section-label">LANGUAGE SECTION</div>
+          <div class="premium-card">
+            <div class="card-icon globe-icon">
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                <circle cx="16" cy="16" r="12" stroke="#00BCD4" stroke-width="2" fill="none" />
+                <path d="M4 16H28M16 4C16 4 12 8 12 16C12 24 16 28 16 28M16 4C16 4 20 8 20 16C20 24 16 28 16 28"
+                  stroke="#00BCD4" stroke-width="2" />
+              </svg>
+            </div>
+            <div class="card-content">
+              <label for="target-language" class="premium-label">Translate to</label>
+              <select class="premium-select" id="target-language">
+                <option value="vi">🇻🇳 Vietnamese</option>
+                <option value="en">🇺🇸 English</option>
+                <option value="zh">🇨🇳 中文</option>
+                <option value="ja">🇯🇵 日本語</option>
+                <option value="ko">🇰🇷 한국어</option>
+                <option value="fr">🇫🇷 Français</option>
+                <option value="de">🇩🇪 Deutsch</option>
+                <option value="es">🇪🇸 Español</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Premium Footer -->
+      <div class="premium-footer">
+        <button class="premium-cancel-btn" id="cancel-translation-btn">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="2" />
+          </svg>
+          Cancel
+        </button>
+        <button class="premium-start-btn" id="start-translation-btn">
+          Start Translation
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 3L13 8L8 13V9H3V7H8V3Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TTS Settings Modal -->
+  <div id="tts-settings-modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Cài đặt Text-to-Speech</h2>
+        <button class="close-btn"
+          onclick="document.getElementById('tts-settings-modal').style.display='none'">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Giọng đọc:</label>
+          <select id="tts-voice-select">
+            <option value="vi-VN-HoaiMyNeural">Hoài My (Nữ)</option>
+            <option value="vi-VN-NamMinhNeural">Nam Minh (Nam)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Văn bản thử:</label>
+          <input type="text" id="tts-test-text" value="Xin chào, đây là giọng đọc thử nghiệm."
+            placeholder="Nhập văn bản để test...">
+        </div>
+
+        <div class="form-actions">
+          <button id="tts-test-btn" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="margin-right: 8px;">
+              <path d="M8 3a1 1 0 00-1-1H3a1 1 0 00-1 1v10a1 1 0 001 1h4a1 1 0 001-1V3z" />
+              <path d="M11 5l3-3v12l-3-3V5z" />
+            </svg>
+            Nghe thử
+          </button>
+          <button class="btn" onclick="document.getElementById('tts-settings-modal').style.display='none'">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/ipc.js"></script>
+  <script src="js/subtitle.js"></script>
+  <script src="js/roi-selector.js"></script>
+  <script src="js/video.js"></script>
+  <script src="js/translation.js"></script>
+  <!-- Character Analysis (load after dependencies) -->
+  <script src="../services/character-analysis.js"></script>
+  <script src="../services/web-search.js"></script>
+  <script src="js/character-manager.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>

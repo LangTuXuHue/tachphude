@@ -1,0 +1,96 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'  # Triggers when you push tags like v1.0.0, v1.1.0
+  workflow_dispatch:  # Manual trigger from GitHub UI
+
+jobs:
+  create-release:
+    runs-on: ubuntu-latest
+    outputs:
+      upload_url: ${{ steps.create_release.outputs.upload_url }}
+    steps:
+      - name: Create Release
+        id: create_release
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ github.ref }}
+          release_name: Sub Studio ${{ github.ref }}
+          draft: false
+          prerelease: false
+
+  build-windows:
+    needs: create-release
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Windows app
+        run: npm run build:win
+
+      - name: Compress Windows build
+        run: |
+          cd dist
+          Compress-Archive -Path win-unpacked -DestinationPath SubStudio-Windows-x64.zip -CompressionLevel Optimal
+        shell: pwsh
+
+      - name: Upload Windows Release
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ needs.create-release.outputs.upload_url }}
+          asset_path: ./dist/SubStudio-Windows-x64.zip
+          asset_name: SubStudio-Windows-x64.zip
+          asset_content_type: application/zip
+
+  build-mac:
+    needs: create-release
+    runs-on: macos-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build macOS app
+        run: npm run build:mac
+
+      - name: Compress macOS build
+        run: |
+          cd dist
+          # Nén với maximum compression
+          if [ -f *.dmg ]; then
+            zip -9 -r SubStudio-macOS-x64.zip *.dmg
+          else
+            zip -9 -r SubStudio-macOS-x64.zip mac/*.app
+          fi
+
+      - name: Upload macOS Release
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ needs.create-release.outputs.upload_url }}
+          asset_path: ./dist/SubStudio-macOS-x64.zip
+          asset_name: SubStudio-macOS-x64.zip
+          asset_content_type: application/zip

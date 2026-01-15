@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Web Speech API - Giọng Việt</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .info {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .info ul {
+            margin-left: 20px;
+        }
+
+        .info li {
+            margin: 5px 0;
+            color: #555;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-speak {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-speak:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-stop {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-stop:hover {
+            background: #da190b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.4);
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+
+        .status.speaking {
+            background: #e8f5e9;
+            color: #2e7d32;
+            display: block;
+        }
+
+        .status.error {
+            background: #ffebee;
+            color: #c62828;
+            display: block;
+        }
+
+        .comparison {
+            margin-top: 30px;
+            background: #fff9e6;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .comparison h3 {
+            color: #f57c00;
+            margin-bottom: 15px;
+        }
+
+        .comparison table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .comparison th,
+        .comparison td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .comparison th {
+            background: #fff3cd;
+            font-weight: 600;
+        }
+
+        .rating {
+            color: #ffc107;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔊 Demo Web Speech API</h1>
+
+        <div class="info">
+            <h3>📌 Thông tin:</h3>
+            <ul>
+                <li>✅ <strong>Miễn phí</strong> - Built-in browser</li>
+                <li>✅ <strong>Không cần internet</strong> - Hoạt động offline</li>
+                <li>✅ <strong>Nhanh</strong> - Đọc ngay lập tức</li>
+                <li>⚠️ <strong>Giọng</strong> - Phụ thuộc vào hệ điều hành</li>
+            </ul>
+        </div>
+
+        <div class="form-group">
+            <label>Chọn giọng đọc:</label>
+            <select id="voice-select">
+                <option value="">Đang tải...</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Văn bản (Tiếng Việt):</label>
+            <textarea
+                id="text-input">Xin chào! Đây là giọng đọc thử nghiệm của Web Speech API. Công nghệ này được tích hợp sẵn trong trình duyệt, hoàn toàn miễn phí và không cần kết nối internet.</textarea>
+        </div>
+
+        <div class="controls">
+            <button class="btn-speak" onclick="speak()">🔊 Nghe thử</button>
+            <button class="btn-stop" onclick="stop()">⏹️ Dừng</button>
+        </div>
+
+        <div id="status" class="status"></div>
+
+        <div class="comparison">
+            <h3>📊 So sánh với edge-tts:</h3>
+            <table>
+                <tr>
+                    <th>Tiêu chí</th>
+                    <th>Web Speech API</th>
+                    <th>edge-tts</th>
+                </tr>
+                <tr>
+                    <td><strong>Chất lượng giọng</strong></td>
+                    <td><span class="rating">⭐⭐⭐</span> Robotic</td>
+                    <td><span class="rating">⭐⭐⭐⭐⭐</span> Tự nhiên</td>
+                </tr>
+                <tr>
+                    <td><strong>Chi phí</strong></td>
+                    <td>✅ FREE</td>
+                    <td>✅ FREE</td>
+                </tr>
+                <tr>
+                    <td><strong>Tốc độ</strong></td>
+                    <td>✅ Instant</td>
+                    <td>⚠️ Chậm (2-3s)</td>
+                </tr>
+                <tr>
+                    <td><strong>Offline</strong></td>
+                    <td>✅ Có</td>
+                    <td>❌ Cần internet</td>
+                </tr>
+                <tr>
+                    <td><strong>Số giọng Việt</strong></td>
+                    <td>⚠️ 1-2 giọng</td>
+                    <td>✅ 2 giọng Neural</td>
+                </tr>
+                <tr>
+                    <td><strong>Độ tin cậy</strong></td>
+                    <td>✅ Luôn hoạt động</td>
+                    <td>❌ Có thể bị block (403)</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let synth = window.speechSynthesis;
+        let voices = [];
+
+        // Load voices
+        function loadVoices() {
+            voices = synth.getVoices();
+            const select = document.getElementById('voice-select');
+
+            // Filter Vietnamese voices
+            const viVoices = voices.filter(voice =>
+                voice.lang.includes('vi') ||
+                voice.lang.includes('VN') ||
+                voice.name.toLowerCase().includes('vietnam')
+            );
+
+            // If no Vietnamese voices, show all voices
+            const displayVoices = viVoices.length > 0 ? viVoices : voices;
+
+            select.innerHTML = '';
+            displayVoices.forEach((voice, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${voice.name} (${voice.lang})`;
+                select.appendChild(option);
+            });
+
+            // Auto-select first voice
+            if (displayVoices.length > 0) {
+                select.selectedIndex = 0;
+            }
+        }
+
+        // Wait for voices to load
+        if (synth.onvoiceschanged !== undefined) {
+            synth.onvoiceschanged = loadVoices;
+        }
+        loadVoices();
+
+        function speak() {
+            const text = document.getElementById('text-input').value;
+            const voiceIndex = document.getElementById('voice-select').value;
+            const status = document.getElementById('status');
+
+            if (!text.trim()) {
+                status.className = 'status error';
+                status.textContent = '❌ Vui lòng nhập văn bản!';
+                return;
+            }
+
+            // Stop any current speech
+            synth.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+
+            // Set voice
+            const selectedVoice = voices[voiceIndex];
+            if (selectedVoice) {
+                utterance.voice = selectedVoice;
+                utterance.lang = selectedVoice.lang;
+            } else {
+                utterance.lang = 'vi-VN';
+            }
+
+            // Events
+            utterance.onstart = () => {
+                status.className = 'status speaking';
+                status.textContent = '🔊 Đang đọc...';
+            };
+
+            utterance.onend = () => {
+                status.className = 'status';
+                status.style.display = 'none';
+            };
+
+            utterance.onerror = (e) => {
+                status.className = 'status error';
+                status.textContent = `❌ Lỗi: ${e.error}`;
+            };
+
+            // Speak
+            synth.speak(utterance);
+        }
+
+        function stop() {
+            synth.cancel();
+            const status = document.getElementById('status');
+            status.className = 'status';
+            status.style.display = 'none';
+        }
+    </script>
+</body>
+
+</html>

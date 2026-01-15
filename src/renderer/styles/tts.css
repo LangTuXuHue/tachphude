@@ -1,0 +1,120 @@
+/* TTS Modal Styles */
+#tts-settings-modal .modal-content {
+    max-width: 500px;
+}
+
+#tts-settings-modal .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #333;
+}
+
+#tts-settings-modal h2 {
+    margin: 0;
+    font-size: 20px;
+    color: #00bcd4;
+}
+
+#tts-settings-modal .close-btn {
+    background: none;
+    border: none;
+    color: #888;
+    font-size: 28px;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    line-height: 1;
+}
+
+#tts-settings-modal .close-btn:hover {
+    color: #fff;
+}
+
+#tts-settings-modal .form-group {
+    margin-bottom: 20px;
+}
+
+#tts-settings-modal label {
+    display: block;
+    margin-bottom: 8px;
+    color: #aaa;
+    font-size: 14px;
+}
+
+#tts-settings-modal select,
+#tts-settings-modal input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 4px;
+    color: #fff;
+    font-size: 14px;
+}
+
+#tts-settings-modal select:focus,
+#tts-settings-modal input[type="text"]:focus {
+    outline: none;
+    border-color: #00bcd4;
+}
+
+#tts-settings-modal .form-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+#tts-settings-modal .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+}
+
+#tts-settings-modal .btn-primary {
+    background: #00bcd4;
+    color: #000;
+}
+
+#tts-settings-modal .btn-primary:hover {
+    background: #00acc1;
+}
+
+#tts-settings-modal .btn:not(.btn-primary) {
+    background: #333;
+    color: #fff;
+}
+
+#tts-settings-modal .btn:not(.btn-primary):hover {
+    background: #444;
+}
+
+#tts-settings-modal .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Toast message */
+.toast-message {
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}

@@ -1,0 +1,51 @@
+/* Additional video-specific styles */
+
+.video-container {
+    position: relative;
+}
+
+.video-player {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* Subtitle overlay dynamic styling */
+.subtitle-overlay.bilingual {
+    white-space: pre-line;
+}
+
+.subtitle-overlay .original {
+    display: block;
+    font-size: 1em;
+}
+
+.subtitle-overlay .translation {
+    display: block;
+    font-size: 0.8em;
+    opacity: 0.9;
+    margin-top: 4px;
+}
+
+/* Loading spinner */
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.loading-spinner {
+    border: 3px solid #404040;
+    border-top: 3px solid #00bcd4;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
